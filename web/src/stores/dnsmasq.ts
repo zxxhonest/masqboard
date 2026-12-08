@@ -35,11 +35,11 @@ function deepClone<T>(val: T): T {
 const emptyBundle: ManagedConfigBundle = {
   baseHash: '',
   dnsSettings: {
-    port: 53,
+    port: 0,
     interfaces: '',
     listenAddresses: '',
     bindInterfaces: false,
-    cacheSize: 150,
+    cacheSize: 0,
     domainNeeded: false,
     bogusPriv: false,
     noResolv: false,
@@ -47,15 +47,15 @@ const emptyBundle: ManagedConfigBundle = {
     allServers: false,
     noNegcache: false,
     dnssec: false,
-    dnsForwardMax: 150,
+    dnsForwardMax: 0,
     logQueriesExtra: false
   },
   upstreams: [],
   dnsRecords: [],
   dhcpSettings: {
     authoritative: false,
-    leaseFile: '/var/lib/misc/dnsmasq.leases',
-    leaseMax: 150
+    leaseFile: '',
+    leaseMax: 0
   },
   dhcpRanges: [],
   dhcpHosts: [],
@@ -178,13 +178,14 @@ export const useDnsmasqStore = defineStore('dnsmasq', () => {
   }
 
   async function refreshConfigAndLeases() {
+    const hadPending = hasPendingChanges.value
     const [bundle, raw, leaseList] = await Promise.all([
       api.getConfigBundle(),
       api.getRawConfig(),
       api.getLeases()
     ])
     committed.value = deepClone(bundle)
-    if (!hasPendingChanges.value) {
+    if (!initialized.value || !hadPending) {
       draft.value = deepClone(bundle)
     }
     if (!rawEdited.value) {
@@ -282,12 +283,14 @@ export const useDnsmasqStore = defineStore('dnsmasq', () => {
 
     const dnsKeys = Object.keys(d.dnsSettings) as Array<keyof typeof d.dnsSettings>
     for (const k of dnsKeys) {
-      if (c.dnsSettings[k] !== d.dnsSettings[k]) {
+      const cv = typeof c.dnsSettings[k] === 'number' ? Number(c.dnsSettings[k]) || 0 : c.dnsSettings[k]
+      const dv = typeof c.dnsSettings[k] === 'number' ? Number(d.dnsSettings[k]) || 0 : d.dnsSettings[k]
+      if (cv !== dv) {
         diffs.push({
           type: 'modify',
           section: t('diff.dnsSettings'),
-          before: `${k} = ${String(c.dnsSettings[k])}`,
-          after: `${k} = ${String(d.dnsSettings[k])}`
+          before: `${k} = ${String(cv)}`,
+          after: `${k} = ${String(dv)}`
         })
       }
     }
@@ -346,12 +349,12 @@ export const useDnsmasqStore = defineStore('dnsmasq', () => {
         after: `dhcp-leasefile=${d.dhcpSettings.leaseFile}`
       })
     }
-    if (c.dhcpSettings.leaseMax !== d.dhcpSettings.leaseMax) {
+    if ((Number(c.dhcpSettings.leaseMax) || 0) !== (Number(d.dhcpSettings.leaseMax) || 0)) {
       diffs.push({
         type: 'modify',
         section: t('diff.dhcpSettings'),
-        before: `dhcp-lease-max=${c.dhcpSettings.leaseMax}`,
-        after: `dhcp-lease-max=${d.dhcpSettings.leaseMax}`
+        before: `dhcp-lease-max=${Number(c.dhcpSettings.leaseMax) || 0}`,
+        after: `dhcp-lease-max=${Number(d.dhcpSettings.leaseMax) || 0}`
       })
     }
 

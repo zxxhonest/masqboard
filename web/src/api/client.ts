@@ -128,11 +128,11 @@ function mapBundleFromApi(d: any): ManagedConfigBundle {
   return {
     baseHash: d.base_hash || '',
     dnsSettings: {
-      port: d.dns_settings?.port ?? 53,
+      port: d.dns_settings?.port ?? 0,
       interfaces: d.dns_settings?.interfaces ?? '',
       listenAddresses: d.dns_settings?.listen_addresses ?? '',
       bindInterfaces: Boolean(d.dns_settings?.bind_interfaces),
-      cacheSize: d.dns_settings?.cache_size ?? 150,
+      cacheSize: d.dns_settings?.cache_size ?? 0,
       domainNeeded: Boolean(d.dns_settings?.domain_needed),
       bogusPriv: Boolean(d.dns_settings?.bogus_priv),
       noResolv: Boolean(d.dns_settings?.no_resolv),
@@ -140,7 +140,7 @@ function mapBundleFromApi(d: any): ManagedConfigBundle {
       allServers: Boolean(d.dns_settings?.all_servers),
       noNegcache: Boolean(d.dns_settings?.no_negcache),
       dnssec: Boolean(d.dns_settings?.dnssec),
-      dnsForwardMax: d.dns_settings?.dns_forward_max ?? 150,
+      dnsForwardMax: d.dns_settings?.dns_forward_max ?? 0,
       logQueriesExtra: Boolean(d.dns_settings?.log_queries_extra)
     },
     upstreams: (d.upstreams || []).map((u: any) => ({
@@ -161,8 +161,8 @@ function mapBundleFromApi(d: any): ManagedConfigBundle {
     })),
     dhcpSettings: {
       authoritative: Boolean(d.dhcp_settings?.authoritative),
-      leaseFile: d.dhcp_settings?.lease_file || '/var/lib/misc/dnsmasq.leases',
-      leaseMax: d.dhcp_settings?.lease_max ?? 150
+      leaseFile: d.dhcp_settings?.lease_file ?? '',
+      leaseMax: d.dhcp_settings?.lease_max ?? 0
     },
     dhcpRanges: (d.dhcp_ranges || []).map((r: any) => ({
       id: r.id,
@@ -199,11 +199,11 @@ function mapBundleToApi(b: ManagedConfigBundle): any {
   return {
     base_hash: b.baseHash || '',
     dns_settings: {
-      port: b.dnsSettings.port,
+      port: Number(b.dnsSettings.port) || 0,
       interfaces: b.dnsSettings.interfaces,
       listen_addresses: b.dnsSettings.listenAddresses,
       bind_interfaces: b.dnsSettings.bindInterfaces,
-      cache_size: b.dnsSettings.cacheSize,
+      cache_size: Number(b.dnsSettings.cacheSize) || 0,
       domain_needed: b.dnsSettings.domainNeeded,
       bogus_priv: b.dnsSettings.bogusPriv,
       no_resolv: b.dnsSettings.noResolv,
@@ -211,7 +211,7 @@ function mapBundleToApi(b: ManagedConfigBundle): any {
       all_servers: b.dnsSettings.allServers,
       no_negcache: b.dnsSettings.noNegcache,
       dnssec: b.dnsSettings.dnssec,
-      dns_forward_max: b.dnsSettings.dnsForwardMax,
+      dns_forward_max: Number(b.dnsSettings.dnsForwardMax) || 0,
       log_queries_extra: b.dnsSettings.logQueriesExtra
     },
     upstreams: b.upstreams.map((u) => ({
@@ -231,7 +231,7 @@ function mapBundleToApi(b: ManagedConfigBundle): any {
     dhcp_settings: {
       authoritative: b.dhcpSettings.authoritative,
       lease_file: b.dhcpSettings.leaseFile,
-      lease_max: b.dhcpSettings.leaseMax
+      lease_max: Number(b.dhcpSettings.leaseMax) || 0
     },
     dhcp_ranges: b.dhcpRanges.map((r) => ({
       id: r.id.startsWith('tmp-') ? '' : r.id,

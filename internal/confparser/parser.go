@@ -532,15 +532,6 @@ func formatDirective(key, val string, hasVal bool, comment string) string {
 
 func nodesToBundle(nodes []LineNode) model.ManagedConfigBundle {
 	b := model.ManagedConfigBundle{
-		DnsSettings: model.DnsSettings{
-			Port:          53,
-			CacheSize:     150,
-			DnsForwardMax: 150,
-		},
-		DhcpSettings: model.DhcpSettings{
-			LeaseFile: "/var/lib/misc/dnsmasq.leases",
-			LeaseMax:  150,
-		},
 		Upstreams:   []model.UpstreamServer{},
 		DnsRecords:  []model.DnsRecord{},
 		DhcpRanges:  []model.DhcpRange{},
@@ -923,13 +914,13 @@ func optionDisplayName(code string) string {
 // --- Partial In-Place Update Engine ---
 
 func applyBundleToNodes(nodes []LineNode, bundle model.ManagedConfigBundle) []LineNode {
-	// 1. Single-value & boolean keys (modify in place if present, insert if needed, delete if false)
-	nodes = upsertIntKey(nodes, "port", bundle.DnsSettings.Port, 53)
+	// 1. Single-value & boolean keys (modify in place if present, insert if needed, delete if empty/zero/false)
+	nodes = upsertOptionalIntKey(nodes, "port", bundle.DnsSettings.Port)
 	nodes = replaceMultiValueKey(nodes, "interface", splitCommaTrim(bundle.DnsSettings.Interfaces))
 	nodes = replaceMultiValueKey(nodes, "listen-address", splitCommaTrim(bundle.DnsSettings.ListenAddresses))
 	nodes = upsertBoolKey(nodes, "bind-interfaces", bundle.DnsSettings.BindInterfaces)
-	nodes = upsertIntKey(nodes, "cache-size", bundle.DnsSettings.CacheSize, 150)
-	nodes = upsertIntKey(nodes, "dns-forward-max", bundle.DnsSettings.DnsForwardMax, 150)
+	nodes = upsertOptionalIntKey(nodes, "cache-size", bundle.DnsSettings.CacheSize)
+	nodes = upsertOptionalIntKey(nodes, "dns-forward-max", bundle.DnsSettings.DnsForwardMax)
 	nodes = upsertBoolKey(nodes, "domain-needed", bundle.DnsSettings.DomainNeeded)
 	nodes = upsertBoolKey(nodes, "bogus-priv", bundle.DnsSettings.BogusPriv)
 	nodes = upsertBoolKey(nodes, "no-resolv", bundle.DnsSettings.NoResolv)
@@ -940,8 +931,8 @@ func applyBundleToNodes(nodes []LineNode, bundle model.ManagedConfigBundle) []Li
 	nodes = upsertStringBoolKey(nodes, "log-queries", "extra", bundle.DnsSettings.LogQueriesExtra)
 
 	nodes = upsertBoolKey(nodes, "dhcp-authoritative", bundle.DhcpSettings.Authoritative)
-	nodes = upsertStringKey(nodes, "dhcp-leasefile", bundle.DhcpSettings.LeaseFile, "/var/lib/misc/dnsmasq.leases")
-	nodes = upsertIntKey(nodes, "dhcp-lease-max", bundle.DhcpSettings.LeaseMax, 150)
+	nodes = upsertStringKey(nodes, "dhcp-leasefile", bundle.DhcpSettings.LeaseFile, "")
+	nodes = upsertOptionalIntKey(nodes, "dhcp-lease-max", bundle.DhcpSettings.LeaseMax)
 
 	// 2. Managed collections (match by ID -> modify in place; missing in file -> insert near siblings; removed -> delete)
 	nodes = reconcileCategory(nodes, "upstream", toKeyedUpstreams(bundle.Upstreams))
@@ -1045,8 +1036,11 @@ func reconcileCategory(nodes []LineNode, category string, desired []keyedNode) [
 	return append(result, inserts...)
 }
 
-func upsertIntKey(nodes []LineNode, key string, val, defaultVal int) []LineNode {
-	return upsertStringKey(nodes, key, strconv.Itoa(val), strconv.Itoa(defaultVal))
+func upsertOptionalIntKey(nodes []LineNode, key string, val int) []LineNode {
+	if val <= 0 {
+		return upsertStringKey(nodes, key, "", "")
+	}
+	return upsertStringKey(nodes, key, strconv.Itoa(val), "")
 }
 
 func upsertStringKey(nodes []LineNode, key, val, defaultVal string) []LineNode {

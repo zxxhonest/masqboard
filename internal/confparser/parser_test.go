@@ -83,3 +83,35 @@ dhcp-host=aa:bb:cc:dd:ee:01,192.168.1.10,nas,infinite
 		t.Errorf("expected old upstream 223.5.5.5 to be replaced, got:\n%s", text)
 	}
 }
+
+func TestEmptyConfigProducesNoDefaultsAndNoSpuriousWrites(t *testing.T) {
+	dir := t.TempDir()
+	confPath := filepath.Join(dir, "dnsmasq.conf")
+	lockPath := filepath.Join(dir, "webui.lock")
+
+	initial := "# Blank config\n"
+	if err := os.WriteFile(confPath, []byte(initial), 0644); err != nil {
+		t.Fatal(err)
+	}
+
+	mgr := NewManager(confPath, lockPath, "dnsmasq", true)
+	bundle, err := mgr.ReadBundle()
+	if err != nil {
+		t.Fatalf("ReadBundle failed: %v", err)
+	}
+	if bundle.DnsSettings.Port != 0 || bundle.DnsSettings.CacheSize != 0 || bundle.DhcpSettings.LeaseFile != "" {
+		t.Fatalf("expected zero/empty unset fields, got: %+v %+v", bundle.DnsSettings, bundle.DhcpSettings)
+	}
+
+	_, _, err = mgr.ApplyBundle(bundle)
+	if err != nil {
+		t.Fatalf("ApplyBundle failed: %v", err)
+	}
+	raw, err := os.ReadFile(confPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(raw) != initial {
+		t.Fatalf("expected blank config to stay untouched, got:\n%s", string(raw))
+	}
+}

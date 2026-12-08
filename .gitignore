@@ -1,6 +1,19 @@
+# Frontend build & dependencies
 web/node_modules/
 web/dist/
+
+# Compiled binaries
 bin/
+dnsmasq-webui
 *.exe
-*.log
+
+# IDE & OS files
+.idea/
+.vscode/
 .DS_Store
+Thumbs.db
+
+# Logs & temporary backups
+*.log
+*.bak
+*.tmp
