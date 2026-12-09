@@ -57,7 +57,7 @@ jobs:
               go build -trimpath -ldflags="-s -w" -o "${stage}/masqboard" ./cmd/server
 
             cp deploy/masqboard.service "${stage}/deploy/"
-            cp README.md README.en.md LICENSE "${stage}/"
+            cp README.md README.cn.md LICENSE "${stage}/"
 
             tar -czf "dist-release/masqboard-${label}.tar.gz" -C "${stage}" .
             rm -rf "${stage}"
