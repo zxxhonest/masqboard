@@ -1,16 +1,16 @@
 [Unit]
-Description=Dnsmasq WebUI Management & Monitoring Console
+Description=MasqBoard - Dnsmasq Web Management & Monitoring Console
 After=network.target dnsmasq.service
 Wants=dnsmasq.service
 
 [Service]
 Type=simple
-ExecStart=/usr/local/bin/dnsmasq-webui --listen :8080
+ExecStart=/usr/local/bin/masqboard --listen :8080
 Restart=on-failure
 RestartSec=3
 
 # Optional: set password protection via environment variable
-# Environment=DNSMASQ_UI_PASSWORD=your_strong_password
+# Environment=MASQBOARD_PASSWORD=your_strong_password
 
 [Install]
 WantedBy=multi-user.target

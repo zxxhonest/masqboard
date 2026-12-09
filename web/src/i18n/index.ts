@@ -2,7 +2,7 @@ import { ref } from 'vue'
 
 export type Locale = 'zh' | 'en'
 
-const LOCALE_KEY = 'dnsmasq_ui_locale'
+const LOCALE_KEY = 'masqboard_locale'
 
 function detectInitialLocale(): Locale {
   const saved = localStorage.getItem(LOCALE_KEY)

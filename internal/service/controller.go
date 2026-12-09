@@ -15,8 +15,8 @@ import (
 	"sync"
 	"time"
 
-	"dnsmasq-webui/internal/confparser"
-	"dnsmasq-webui/internal/model"
+	"masqboard/internal/confparser"
+	"masqboard/internal/model"
 )
 
 var versionRe = regexp.MustCompile(`Dnsmasq version\s+([0-9.]+)`)

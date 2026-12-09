@@ -70,7 +70,7 @@ export class ApiError extends Error {
   }
 }
 
-const TOKEN_KEY = 'dnsmasq_ui_token'
+const TOKEN_KEY = 'masqboard_token'
 
 export function getAuthToken(): string {
   return localStorage.getItem(TOKEN_KEY) || ''

@@ -9,7 +9,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/gorilla/websocket"
 
-	"dnsmasq-webui/internal/model"
+	"masqboard/internal/model"
 )
 
 type wsFilter struct {

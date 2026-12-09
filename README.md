@@ -1,15 +1,15 @@
-# Dnsmasq WebUI
+# MasqBoard
 
 [English](./README.en.md) | 简体中文
 
-一个轻量、零数据库依赖的 **Dnsmasq Web 管理与实时监控控制台**。基于 **Golang + Vue 3** 构建，可编译为单个可执行文件直接部署在 Ubuntu / Debian 等 `systemd` 宿主机上，安全地管理 `/etc/dnsmasq.conf`，并通过 `journald` 实时洞察 DNS 解析延迟、缓存命中率与 DHCP 租约状态。
+**MasqBoard** 是一个轻量、零数据库依赖的 **Dnsmasq Web 管理与实时监控控制台**。基于 **Golang + Vue 3** 构建，可编译为单个可执行文件直接部署在 Ubuntu / Debian 等 `systemd` 宿主机上，安全地管理 `/etc/dnsmasq.conf`，并通过 `journald` 实时洞察 DNS 解析延迟、缓存命中率与 DHCP 租约状态。
 
 ---
 
 ## 核心特性
 
 - **无数据库、单二进制部署**：前端静态资源通过 Go `embed.FS` 内嵌，配置完全以 `/etc/dnsmasq.conf` 为唯一事实来源，统计数据与近期日志全部常驻有界内存（重启时自动从 `journald` 回放最近 24 小时日志预热）。
-- **无损局部读写 `/etc/dnsmasq.conf`**：不全面接管配置文件，完整保留原有注释与 WebUI 未涉及的手工高级配置；支持**暂存界面变更 → Diff 预览 → 一键「保存并应用」**（进程互斥锁 + `flock` 文件锁 → 局部修改 → `dnsmasq --test` 语法校验 → 自动 `.bak` 备份 → 原子替换 → 重启服务生效）。
+- **无损局部读写 `/etc/dnsmasq.conf`**：不全面接管配置文件，完整保留原有注释与界面未涉及的手工高级配置；支持**暂存界面变更 → Diff 预览 → 一键「保存并应用」**（进程互斥锁 + `flock` 文件锁 → 局部修改 → `dnsmasq --test` 语法校验 → 自动 `.bak` 备份 → 原子替换 → 重启服务生效）。
 - **毫秒级延迟与命中率监控（Dashboard）**：
   - 响应结果占比分布（缓存命中 `Cached` / 本地规则 `Local` / 上游解析 `Upstream` / `NXDOMAIN` / 规则拦截 `Blocked` / 失败超时）。
   - 查询延迟分布直方图与 `P50 / P95 / P99` 统计（基于 `journald` 微秒时间戳 + `log-queries=extra` 序号配对）。
@@ -29,7 +29,7 @@
 
 为了在仪表盘中统计毫秒级延迟与缓存命中率，`/etc/dnsmasq.conf` 需要满足以下两项日志条件：
 
-1. 开启扩展查询日志：`log-queries=extra`（可在 WebUI「DNS 配置管理 → 基础与安全参数」中直接开启）。
+1. 开启扩展查询日志：`log-queries=extra`（可在界面「DNS 配置管理 → 基础与安全参数」中直接开启）。
 2. 日志输出保持走 `systemd-journald`（**不要**使用 `log-facility=/path/to/file.log` 重定向到普通文本文件）。
 
 ---
@@ -64,24 +64,24 @@ go run ./cmd/server --mock --listen 127.0.0.1:18080
 cd web && npm install && npm run build && cd ..
 
 # 编译 Linux amd64（如果是 ARM64 服务器请改为 GOARCH=arm64）
-GOOS=linux GOARCH=amd64 go build -o dnsmasq-webui ./cmd/server
+GOOS=linux GOARCH=amd64 go build -o masqboard ./cmd/server
 ```
 
 ### 2. 部署到 systemd
 
 ```bash
 # 上传二进制文件并赋予执行权限
-sudo install -m 0755 dnsmasq-webui /usr/local/bin/dnsmasq-webui
+sudo install -m 0755 masqboard /usr/local/bin/masqboard
 
 # 安装 systemd 服务单元
-sudo cp deploy/dnsmasq-webui.service /etc/systemd/system/dnsmasq-webui.service
+sudo cp deploy/masqboard.service /etc/systemd/system/masqboard.service
 sudo systemctl daemon-reload
-sudo systemctl enable --now dnsmasq-webui
+sudo systemctl enable --now masqboard
 ```
 
 访问 `http://<服务器IP>:8080` 即可使用。
 
-> **权限说明**：读写 `/etc/dnsmasq.conf`、读取 `journald` 日志及执行 `systemctl restart dnsmasq` 默认需要 `root` 权限运行该服务。若只允许内网访问，建议配合防火墙或设置 `DNSMASQ_UI_PASSWORD` 开启登录认证。
+> **权限说明**：读写 `/etc/dnsmasq.conf`、读取 `journald` 日志及执行 `systemctl restart dnsmasq` 默认需要 `root` 权限运行该服务。若只允许内网访问，建议配合防火墙或设置 `MASQBOARD_PASSWORD` 开启登录认证。
 
 ---
 
@@ -89,23 +89,23 @@ sudo systemctl enable --now dnsmasq-webui
 
 | 参数 | 环境变量 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `--listen` | `DNSMASQ_UI_LISTEN` | `:8080` | HTTP 监听地址 |
-| `--conf` | `DNSMASQ_UI_CONF` | `/etc/dnsmasq.conf` | Dnsmasq 主配置文件路径 |
-| `--lease-file` | `DNSMASQ_UI_LEASES` | `/var/lib/misc/dnsmasq.leases` | DHCP 租约文件兜底路径（优先读配置中的 `dhcp-leasefile`） |
-| `--lock-file` | `DNSMASQ_UI_LOCK` | `/run/dnsmasq-webui.lock` | 写入配置文件时的文件锁路径 |
+| `--listen` | `MASQBOARD_LISTEN` | `:8080` | HTTP 监听地址 |
+| `--conf` | `MASQBOARD_CONF` | `/etc/dnsmasq.conf` | Dnsmasq 主配置文件路径 |
+| `--lease-file` | `MASQBOARD_LEASES` | `/var/lib/misc/dnsmasq.leases` | DHCP 租约文件兜底路径（优先读配置中的 `dhcp-leasefile`） |
+| `--lock-file` | `MASQBOARD_LOCK` | `/run/masqboard.lock` | 写入配置文件时的文件锁路径 |
 | `--dnsmasq-bin` | `DNSMASQ_BIN` | `dnsmasq` | `dnsmasq` 可执行文件路径（用于 `--test` 校验） |
 | `--service` | `DNSMASQ_SERVICE` | `dnsmasq` | `systemd` 服务名称与 `journalctl -u` 单元名 |
-| `--mock` | `DNSMASQ_UI_MOCK` | `false`（Windows 默认 `true`） | 开启模拟模式，不依赖真实 Dnsmasq 与 `journald` |
+| `--mock` | `MASQBOARD_MOCK` | `false`（Windows 默认 `true`） | 开启模拟模式，不依赖真实 Dnsmasq 与 `journald` |
 | `--warmup` | - | `24h` | 启动时从 `journald` 回放预热的历史时长 |
 | `--ring-size` | - | `50000` | 内存中保留的最大解析记录条数 |
-| `--password` | `DNSMASQ_UI_PASSWORD` | 空（不鉴权） | 可选管理员登录密码 |
+| `--password` | `MASQBOARD_PASSWORD` | 空（不鉴权） | 可选管理员登录密码 |
 
 ---
 
 ## 项目结构
 
 ```text
-DnsmasqUI/
+masqboard/
 ├── cmd/server/main.go          # 程序入口与优雅退出
 ├── internal/
 │   ├── api/                    # Gin REST API、WebSocket 日志流中心
@@ -118,7 +118,7 @@ DnsmasqUI/
 │   └── stats/                  # 1440 分钟聚合桶（P50/P95/P99）与环形缓冲区
 ├── web/                        # Vue 3 + TypeScript + Vite + ECharts 前端工程
 ├── deploy/                     # systemd unit 示例文件
-├── webui.go                    # embed.FS 内嵌 web/dist
+├── embed.go                    # embed.FS 内嵌 web/dist
 └── LICENSE                     # MIT 开源协议
 ```
 

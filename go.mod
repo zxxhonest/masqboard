@@ -1,4 +1,4 @@
-module dnsmasq-webui
+module masqboard
 
 go 1.21
 

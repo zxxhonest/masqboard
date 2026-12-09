@@ -13,11 +13,11 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"dnsmasq-webui/internal/confparser"
-	"dnsmasq-webui/internal/leases"
-	"dnsmasq-webui/internal/model"
-	"dnsmasq-webui/internal/service"
-	"dnsmasq-webui/internal/stats"
+	"masqboard/internal/confparser"
+	"masqboard/internal/leases"
+	"masqboard/internal/model"
+	"masqboard/internal/service"
+	"masqboard/internal/stats"
 )
 
 const (

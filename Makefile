@@ -2,11 +2,11 @@
 
 build:
 	cd web && npm install && npm run build
-	go build -o bin/dnsmasq-webui ./cmd/server
+	go build -o bin/masqboard ./cmd/server
 
 build-linux:
 	cd web && npm install && npm run build
-	GOOS=linux GOARCH=amd64 go build -o bin/dnsmasq-webui-linux-amd64 ./cmd/server
+	GOOS=linux GOARCH=amd64 go build -o bin/masqboard-linux-amd64 ./cmd/server
 
 test:
 	go test -v ./...

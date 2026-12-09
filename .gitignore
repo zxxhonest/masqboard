@@ -4,6 +4,7 @@ web/dist/
 
 # Compiled binaries
 bin/
+masqboard
 dnsmasq-webui
 *.exe
 

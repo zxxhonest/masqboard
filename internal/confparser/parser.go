@@ -13,7 +13,7 @@ import (
 	"strings"
 	"sync"
 
-	"dnsmasq-webui/internal/model"
+	"masqboard/internal/model"
 )
 
 var (
@@ -72,7 +72,7 @@ func (m *Manager) EnsureMockConfig() error {
 		return err
 	}
 	sample := `# /etc/dnsmasq.conf (Mock Mode)
-# 原有手工配置与注释完整保留，WebUI 仅局部更新管理的指令
+# 原有手工配置与注释完整保留，MasqBoard 仅局部更新管理的指令
 
 # === 基础 DNS 配置 ===
 port=53
@@ -336,7 +336,7 @@ func (m *Manager) MutateBundle(fn func(b *model.ManagedConfigBundle) error) (mod
 
 func (m *Manager) validateAndSwap(newData []byte) (string, error) {
 	dir := filepath.Dir(m.confPath)
-	tmpFile := filepath.Join(dir, ".dnsmasq.conf.webui.tmp")
+	tmpFile := filepath.Join(dir, ".dnsmasq.conf.masqboard.tmp")
 
 	mode := os.FileMode(0644)
 	if info, err := os.Stat(m.confPath); err == nil {

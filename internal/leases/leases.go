@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"dnsmasq-webui/internal/model"
+	"masqboard/internal/model"
 )
 
 type Reader struct {

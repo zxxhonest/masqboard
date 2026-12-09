@@ -70,7 +70,7 @@ async function handleLogin() {
           <Server :size="18" />
         </div>
         <div>
-          <div class="brand-title">Dnsmasq WebUI</div>
+          <div class="brand-title">MasqBoard</div>
           <div class="brand-sub">v{{ store.systemStatus.version }} · systemd</div>
         </div>
       </div>
@@ -193,7 +193,7 @@ async function handleLogin() {
               v-model="passwordInput"
               type="password"
               class="input"
-              placeholder="DNSMASQ_UI_PASSWORD"
+              placeholder="MASQBOARD_PASSWORD"
               @keyup.enter="handleLogin"
             />
           </div>

@@ -1,8 +1,8 @@
-# Dnsmasq WebUI
+# MasqBoard
 
 [简体中文](./README.md) | English
 
-A lightweight, zero-database **Web Management & Monitoring Console for Dnsmasq**, built with **Golang + Vue 3**. It compiles into a single self-contained binary for systemd-based Linux hosts (Ubuntu / Debian), safely patches `/etc/dnsmasq.conf`, and monitors real-time DNS latency, cache hit rate, and DHCP leases via `journald`.
+**MasqBoard** is a lightweight, zero-database **Web Management & Monitoring Console for Dnsmasq**, built with **Golang + Vue 3**. It compiles into a single self-contained binary for systemd-based Linux hosts (Ubuntu / Debian), safely patches `/etc/dnsmasq.conf`, and monitors real-time DNS latency, cache hit rate, and DHCP leases via `journald`.
 
 ---
 
@@ -58,13 +58,13 @@ Open `http://127.0.0.1:18080` in your browser.
 ```bash
 # Build frontend and cross-compile Linux binary
 cd web && npm install && npm run build && cd ..
-GOOS=linux GOARCH=amd64 go build -o dnsmasq-webui ./cmd/server
+GOOS=linux GOARCH=amd64 go build -o masqboard ./cmd/server
 
 # Install binary & systemd service on target host
-sudo install -m 0755 dnsmasq-webui /usr/local/bin/dnsmasq-webui
-sudo cp deploy/dnsmasq-webui.service /etc/systemd/system/dnsmasq-webui.service
+sudo install -m 0755 masqboard /usr/local/bin/masqboard
+sudo cp deploy/masqboard.service /etc/systemd/system/masqboard.service
 sudo systemctl daemon-reload
-sudo systemctl enable --now dnsmasq-webui
+sudo systemctl enable --now masqboard
 ```
 
 ---
@@ -73,16 +73,16 @@ sudo systemctl enable --now dnsmasq-webui
 
 | Flag | Env Var | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `--listen` | `DNSMASQ_UI_LISTEN` | `:8080` | HTTP listen address |
-| `--conf` | `DNSMASQ_UI_CONF` | `/etc/dnsmasq.conf` | Path to `dnsmasq.conf` |
-| `--lease-file` | `DNSMASQ_UI_LEASES` | `/var/lib/misc/dnsmasq.leases` | Fallback path to `dnsmasq.leases` |
-| `--lock-file` | `DNSMASQ_UI_LOCK` | `/run/dnsmasq-webui.lock` | File lock path for config writes |
+| `--listen` | `MASQBOARD_LISTEN` | `:8080` | HTTP listen address |
+| `--conf` | `MASQBOARD_CONF` | `/etc/dnsmasq.conf` | Path to `dnsmasq.conf` |
+| `--lease-file` | `MASQBOARD_LEASES` | `/var/lib/misc/dnsmasq.leases` | Fallback path to `dnsmasq.leases` |
+| `--lock-file` | `MASQBOARD_LOCK` | `/run/masqboard.lock` | File lock path for config writes |
 | `--dnsmasq-bin` | `DNSMASQ_BIN` | `dnsmasq` | Path to `dnsmasq` binary (`--test`) |
 | `--service` | `DNSMASQ_SERVICE` | `dnsmasq` | `systemd` unit name |
-| `--mock` | `DNSMASQ_UI_MOCK` | `false` (`true` on Windows) | Enable mock mode |
+| `--mock` | `MASQBOARD_MOCK` | `false` (`true` on Windows) | Enable mock mode |
 | `--warmup` | - | `24h` | `journald` lookback window on startup |
 | `--ring-size` | - | `50000` | In-memory query log ring buffer size |
-| `--password` | `DNSMASQ_UI_PASSWORD` | `""` | Optional admin password |
+| `--password` | `MASQBOARD_PASSWORD` | `""` | Optional admin password |
 
 ---
 

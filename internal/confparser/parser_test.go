@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"dnsmasq-webui/internal/model"
+	"masqboard/internal/model"
 )
 
 func TestPartialUpdatePreservesUnmanagedDirectivesAndComments(t *testing.T) {

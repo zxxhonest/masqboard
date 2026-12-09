@@ -3,8 +3,8 @@ package journal
 import (
 	"testing"
 
-	"dnsmasq-webui/internal/model"
-	"dnsmasq-webui/internal/stats"
+	"masqboard/internal/model"
+	"masqboard/internal/stats"
 )
 
 func TestJournalExtraLogPairing(t *testing.T) {

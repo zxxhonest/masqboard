@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"dnsmasq-webui/internal/model"
+	"masqboard/internal/model"
 )
 
 func TestStatsEngineAggregationAndRingBuffer(t *testing.T) {

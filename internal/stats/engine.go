@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"dnsmasq-webui/internal/model"
+	"masqboard/internal/model"
 )
 
 const (

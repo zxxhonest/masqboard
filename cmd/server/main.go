@@ -10,14 +10,14 @@ import (
 	"syscall"
 	"time"
 
-	webui "dnsmasq-webui"
-	"dnsmasq-webui/internal/api"
-	"dnsmasq-webui/internal/appconfig"
-	"dnsmasq-webui/internal/confparser"
-	"dnsmasq-webui/internal/journal"
-	"dnsmasq-webui/internal/leases"
-	"dnsmasq-webui/internal/service"
-	"dnsmasq-webui/internal/stats"
+	"masqboard"
+	"masqboard/internal/api"
+	"masqboard/internal/appconfig"
+	"masqboard/internal/confparser"
+	"masqboard/internal/journal"
+	"masqboard/internal/leases"
+	"masqboard/internal/service"
+	"masqboard/internal/stats"
 )
 
 func main() {
@@ -50,7 +50,7 @@ func main() {
 	)
 	collector.Start(ctx)
 
-	staticFS, err := webui.DistFS()
+	staticFS, err := masqboard.DistFS()
 	if err != nil {
 		log.Printf("warning: embedded web/dist not available: %v", err)
 		staticFS = nil
@@ -64,7 +64,7 @@ func main() {
 	}
 
 	go func() {
-		log.Printf("Dnsmasq WebUI listening on %s (mock=%v, conf=%s)", cfg.ListenAddr, cfg.MockMode, cfg.ConfPath)
+		log.Printf("MasqBoard listening on %s (mock=%v, conf=%s)", cfg.ListenAddr, cfg.MockMode, cfg.ConfPath)
 		if err := httpSrv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Fatalf("http server error: %v", err)
 		}

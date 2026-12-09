@@ -14,8 +14,8 @@ import (
 	"sync"
 	"time"
 
-	"dnsmasq-webui/internal/model"
-	"dnsmasq-webui/internal/stats"
+	"masqboard/internal/model"
+	"masqboard/internal/stats"
 )
 
 var extraLineRe = regexp.MustCompile(`^(\d+)\s+([0-9a-fA-F.:]+)/(\d+)\s+(.+)$`)
