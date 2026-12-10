@@ -3,7 +3,9 @@
 [简体中文](./README.cn.md) | English
 
 **MasqBoard** is a lightweight, zero-database **Web Management & Monitoring Console for Dnsmasq**, built with **Golang + Vue 3**. It compiles into a single self-contained binary for systemd-based Linux hosts (Ubuntu / Debian), safely patches `/etc/dnsmasq.conf`, and monitors real-time DNS latency, cache hit rate, and DHCP leases via `journald`.
+
 ![dashboard](dashboard.png)
+
 ---
 
 ## Features

@@ -3,7 +3,9 @@
 [English](./README.md) | 简体中文
 
 **MasqBoard** 是一个轻量、零数据库依赖的 **Dnsmasq Web 管理与实时监控控制台**。基于 **Golang + Vue 3** 构建，可编译为单个可执行文件直接部署在 Ubuntu / Debian 等 `systemd` 宿主机上，安全地管理 `/etc/dnsmasq.conf`，并通过 `journald` 实时洞察 DNS 解析延迟、缓存命中率与 DHCP 租约状态。
+
 ![dashboard](dashboard.png)
+
 ---
 
 ## 核心特性
